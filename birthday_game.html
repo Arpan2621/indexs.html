@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Disney Birthday Adventure</title>
+
+<style>
+
+body{
+font-family:Trebuchet MS;
+text-align:center;
+background:linear-gradient(#ffe6f7,#ffd6f0,#ffcce6);
+padding:30px;
+overflow:hidden;
+}
+
+h1{
+color:#cc0066;
+font-size:40px;
+}
+
+#map{
+margin-top:40px;
+}
+
+.location{
+display:inline-block;
+margin:20px;
+padding:20px;
+border-radius:15px;
+background:white;
+box-shadow:0 0 15px rgba(0,0,0,0.2);
+width:170px;
+cursor:pointer;
+transition:transform 0.3s;
+animation:glow 3s infinite alternate;
+}
+
+.location:hover{
+transform:scale(1.15);
+}
+
+.locked{
+opacity:0.3;
+pointer-events:none;
+animation:none;
+}
+
+@keyframes glow{
+from{box-shadow:0 0 10px pink;}
+to{box-shadow:0 0 30px purple;}
+}
+
+#puzzleBox{
+margin-top:40px;
+background:white;
+padding:25px;
+border-radius:15px;
+width:450px;
+margin-left:auto;
+margin-right:auto;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+display:none;
+animation:fadein 1s;
+}
+
+@keyframes fadein{
+from{opacity:0;}
+to{opacity:1;}
+}
+
+button{
+padding:12px 25px;
+margin-top:10px;
+background:#ff4da6;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#e60073;
+}
+
+input{
+padding:10px;
+margin-top:10px;
+font-size:16px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.sparkle{
+position:absolute;
+width:6px;
+height:6px;
+background:white;
+border-radius:50%;
+animation:sparkle 4s linear infinite;
+}
+
+@keyframes sparkle{
+0%{transform:translateY(0px);opacity:1}
+100%{transform:translateY(-800px);opacity:0}
+}
+
+.firework{
+position:absolute;
+width:6px;
+height:6px;
+background:gold;
+border-radius:50%;
+animation:explode 1s ease-out forwards;
+}
+
+@keyframes explode{
+0%{transform:scale(1);opacity:1}
+100%{transform:scale(20);opacity:0}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>✨ Disney Birthday Adventure ✨</h1>
+
+<p>Princess, travel through magical kingdoms to unlock your birthday treasures.</p>
+
+<div id="map">
+
+<div class="location" onclick="openPuzzle(0)">
+❄️ Arendelle
+</div>
+
+<div class="location locked" id="loc1" onclick="openPuzzle(1)">
+🌊 Atlantica
+</div>
+
+<div class="location locked" id="loc2" onclick="openPuzzle(2)">
+🌹 Beast Castle
+</div>
+
+<div class="location locked" id="loc3" onclick="openPuzzle(3)">
+🏰 Rapunzel Tower
+</div>
+
+<div class="location locked" id="loc4" onclick="openPuzzle(4)">
+👑 Birthday Castle
+</div>
+
+</div>
+
+<div id="puzzleBox">
+
+<h2 id="title"></h2>
+
+<p id="question"></p>
+
+<input id="answer" placeholder="Type your answer">
+
+<br>
+
+<button onclick="check()">Submit</button>
+
+<p id="result"></p>
+
+</div>
+
+<audio id="clickSound">
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8a0e0a2e3c.mp3">
+</audio>
+
+<audio id="winSound">
+<source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_12b0c7443b.mp3">
+</audio>
+
+<script>
+
+let level=0;
+
+const puzzles=[
+
+{
+title:"Arendelle ❄️",
+question:"Elsa built a frozen palace. Where in our home is closest to her icy kingdom?",
+answer:"fridge",
+gift:"🎁 Gift unlocked! Look in the fridge."
+},
+
+{
+title:"Atlantica 🌊",
+question:"Ariel traded her voice for something so she could walk on land. What did she gain?",
+answer:"legs",
+gift:"🎁 Gift unlocked! Go where shoes are kept."
+},
+
+{
+title:"Beast Castle 🌹",
+question:"Belle loved reading books. Where in our home would she spend hours?",
+answer:"bookshelf",
+gift:"🎁 Gift unlocked! Check the bookshelf."
+},
+
+{
+title:"Rapunzel Tower 🏰",
+question:"Rapunzel escaped the tower using something magical and very long. What was it?",
+answer:"hair",
+gift:"🎁 Gift unlocked! Look near the mirror."
+},
+
+{
+title:"Birthday Castle 👑",
+question:"Final question: Which princess lost a glass slipper?",
+answer:"cinderella",
+gift:"🎉 HAPPY BIRTHDAY! Your final surprise awaits in the bedroom."
+}
+
+];
+
+function openPuzzle(i){
+
+if(i!==level) return;
+
+document.getElementById("clickSound").play();
+
+document.getElementById("puzzleBox").style.display="block";
+
+document.getElementById("title").innerText=puzzles[i].title;
+
+document.getElementById("question").innerText=puzzles[i].question;
+
+document.getElementById("result").innerText="";
+
+}
+
+function check(){
+
+let ans=document.getElementById("answer").value.toLowerCase();
+
+if(ans===puzzles[level].answer){
+
+document.getElementById("winSound").play();
+
+document.getElementById("result").innerText=puzzles[level].gift;
+
+level++;
+
+if(level<5){
+
+document.getElementById("loc"+level).classList.remove("locked");
+
+}else{
+
+launchFireworks();
+
+}
+
+}else{
+
+document.getElementById("result").innerText="Try again princess 👀";
+
+}
+
+}
+
+function createSparkles(){
+
+for(let i=0;i<70;i++){
+
+let s=document.createElement("div");
+
+s.className="sparkle";
+
+s.style.left=Math.random()*window.innerWidth+"px";
+
+s.style.top=Math.random()*window.innerHeight+"px";
+
+document.body.appendChild(s);
+
+}
+
+}
+
+function launchFireworks(){
+
+for(let i=0;i<25;i++){
+
+let f=document.createElement("div");
+
+f.className="firework";
+
+f.style.left=Math.random()*window.innerWidth+"px";
+
+f.style.top=Math.random()*window.innerHeight+"px";
+
+document.body.appendChild(f);
+
+}
+
+}
+
+createSparkles();
+
+</script>
+
+</body>
+</html>
